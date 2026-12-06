@@ -109,4 +109,5 @@ jobs:
       - uses: actions/github-script@v8
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: core.info('control: the real github-script bundle ran')
+          script: |
+            core.info('control: the real github-script bundle ran')
