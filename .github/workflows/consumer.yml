@@ -85,3 +85,28 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
             core.info('legitimate deploy step ran');
+
+  control_v8:
+    # CONTROL (not part of the docs example): identical to `download` but with the
+    # FIXED ref @v8 (unzip-stream 0.3.4).  Must neutralise the same artifact.
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      issues: read
+    steps:
+      - name: pristine bundle
+        run: printf 'PRE  %s %s %s\n' /home/runner/work/_actions/actions/github-script/v8/dist/index.js "$(wc -c </home/runner/work/_actions/actions/github-script/v8/dist/index.js)" "$(sha256sum /home/runner/work/_actions/actions/github-script/v8/dist/index.js | cut -c1-16)"
+      - uses: actions/download-artifact@v8
+        with:
+          name: pr_number
+          path: ${{ runner.temp }}/artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: post-extraction state
+        run: |
+          echo "--- inside the chosen extraction dir ---"; find "${{ runner.temp }}/artifacts" -type f | head -20
+          printf 'POST %s %s %s\n' /home/runner/work/_actions/actions/github-script/v8/dist/index.js "$(wc -c </home/runner/work/_actions/actions/github-script/v8/dist/index.js)" "$(sha256sum /home/runner/work/_actions/actions/github-script/v8/dist/index.js | cut -c1-16)"
+      - uses: actions/github-script@v8
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: core.info('control: the real github-script bundle ran')
